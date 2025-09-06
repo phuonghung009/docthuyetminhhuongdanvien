@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Bài thuyết minh du lịch — Chế độ đọc tập trung</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --bg:#f6f7f9;
+      --panel:#ffffff;
+      --accent:#2c3e50;
+      --muted:#718096;
+      --highlight:#c0392b;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"Segoe UI",Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--accent);
+      height:100vh;
+      display:flex;
+      flex-direction:column;
+    }
+    header{
+      background:linear-gradient(90deg,#fff 0%,#f5f7f9 100%);
+      padding:10px 18px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:12px;
+      border-bottom:1px solid #e6e9ec;
+      flex-wrap:wrap;
+      transition:all 0.3s ease;
+    }
+    .brand{
+      display:block;
+      width:100%;
+      text-align:center;
+      font-weight:700;
+      font-size:16px;
+      margin-bottom:6px;
+      transition:opacity 0.3s ease;
+    }
+    button, select{
+      font-size:15px;
+      padding:8px 12px;
+      border-radius:8px;
+      border:1px solid #d1d5db;
+      background:white;
+      cursor:pointer;
+      transition:background 0.2s;
+    }
+    button:hover{
+      background:#f9fafb;
+    }
+    button:active{transform:translateY(1px)}
+    main{
+      flex:1;
+      display:flex;
+      min-height:0;
+      transition:all 0.3s ease;
+    }
+    /* Sidebar list */
+    #menu{
+      width:300px;
+      background:var(--panel);
+      padding:18px;
+      border-right:1px solid #e6e9ec;
+      overflow:auto;
+      transition:all 0.3s ease;
+    }
+    #menu h2{margin:0 0 12px 0;font-size:16px}
+    #menu ul{list-style:none;padding:0;margin:0;display:block}
+    #menu li{
+      margin:8px 0;
+      padding:10px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      transition:background .18s,transform .08s;
+      border:1px solid transparent;
+    }
+    #menu li:hover{background:#f1f5f9}
+    #menu li.active{
+      background:linear-gradient(90deg,#eef2ff,#ffffff);
+      border-color:#c7d2fe;
+      transform:translateX(2px);
+      box-shadow:0 1px 0 rgba(0,0,0,0.03);
+    }
+    /* Content / reading area */
+    #contentWrap{
+      flex:1;
+      padding:28px;
+      overflow:auto;
+      transition:all 0.3s ease;
+    }
+    #content{
+      max-width:900px;
+      margin:0 auto;
+      background:var(--panel);
+      padding:28px;
+      border-radius:12px;
+      box-shadow:0 6px 18px rgba(20,24,40,0.06);
+      line-height:1.7;
+      transition:all 0.3s ease;
+    }
+    h1{margin-top:0;color:var(--accent)}
+    .highlight{color:var(--highlight);font-weight:700}
+    .meta{color:var(--muted);margin-bottom:10px}
+
+    /* Điều hướng bài */
+    #navButtons{
+      display:flex;
+      justify-content:center;
+      gap:10px;
+      margin-bottom:18px;
+    }
+    #navButtons button{
+      min-width:120px;
+      font-weight:600;
+    }
+
+    /* Responsive */
+    @media(max-width:880px){
+      #menu{display:none}
+      header{padding:10px}
+      #content{padding:20px}
+      button,select{font-size:14px}
+    }
+    /* Smooth scroll */
+    html{scroll-behavior:smooth}
+    /* Toàn màn hình */
+    .fullscreen header,
+    .fullscreen #menu,
+    .fullscreen #jump,
+    .fullscreen .brand{
+      display:none !important;
+    }
+    .fullscreen #content{
+      max-width:100%;
+      width:100%;
+      padding:20px;
+      box-shadow:none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Bài thuyết minh du lịch — Chế độ đọc tập trung</div>
+    <div id="navButtons">
+      <button id="prevBtn">⬅ Bài trước</button>
+      <button id="nextBtn">Bài sau ➡</button>
+      <button id="fullscreenBtn" title="📖 Toàn màn hình">📖 Toàn màn hình</button>
+    </div>
+    <select id="jump" aria-label="Chọn bài nhanh">
+      <option value="">🔎 Chọn bài...</option>
+    </select>
+  </header>
+
+  <main>
+    <nav id="menu" aria-label="Danh sách bài thuyết minh">
+      <h2>Danh sách bài thuyết minh</h2>
+      <ul id="list"></ul>
+    </nav>
+
+    <div id="contentWrap">
+      <div id="content" tabindex="0">
+        <!-- nội dung bài sẽ hiển thị ở đây -->
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const contents = {
+      1: `<h1>Bài thuyết minh 1: Chùa Thiên Mụ – Huế</h1>
+      <p class="meta"><strong>Người thuyết minh:</strong> Nguyễn Hữu Anh Vũ — <em>Sài Gòn Tourist</em></p>
+      <p><b>Xin kính chào quý khách,</b><br>
+      Em tên là Nguyễn Hữu Anh Vũ, đại diện công ty Sài Gòn Tourist. Hôm nay, em rất vinh dự được đón đoàn quý khách đến với mảnh đất xứ Huế, nơi nổi tiếng với những di tích lịch sử và văn hóa lâu đời. Trong chuyến đi này, chúng ta sẽ cùng nhau khám phá một trong những biểu tượng nổi tiếng của Huế – <span class="highlight">Chùa Thiên Mụ</span>.</p>
+      <p>Kính thưa quý khách,<br>
+      Chùa Thiên Mụ là ngôi chùa cổ kính gắn liền với lịch sử của chúa Nguyễn Hoàng. Vào thế kỷ 17, sau khi chúa Nguyễn Hoàng chọn khu đất bên sông Hương để xây dựng chùa, truyền thuyết kể rằng một bà lão mặc áo đỏ đã tiên đoán nơi đây sẽ là chốn tụ khí linh thiêng cho đất nước. Do đó, chùa được dựng lên và mang tên Thiên Mụ.</p>
+      <p><b>1. Lịch sử và sự ra đời</b><br>
+      Chùa được xây dựng lần đầu vào năm 1601 dưới sự chỉ đạo của chúa Nguyễn Hoàng, với mục đích thu hút linh khí cho quốc gia. Đây là ngôi chùa cổ nhất của Huế, và được trùng tu, mở rộng dưới thời chúa Nguyễn Phúc Chu.</p>
+      <p><b>2. Kiến trúc đặc sắc</b><br>
+      Điểm nổi bật của chùa là tháp Phước Duyên – tháp 7 tầng cao 21m, được xây dựng năm 1844. Đây là biểu tượng quen thuộc khi nhắc đến Huế.</p>
+      <p><b>3. Phong cảnh và di tích</b><br>
+      Chùa Thiên Mụ nằm bên bờ sông Hương thơ mộng, trong khuôn viên có nhiều cây xanh rợp bóng. Nơi đây còn lưu giữ các di tích quan trọng, đặc biệt là mộ tháp của cố Hòa thượng Thích Đôn Hậu – vị trụ trì nổi tiếng của chùa.</p>
+      <p><b>Kính thưa quý khách,</b><br>
+      Chuyến tham quan Chùa Thiên Mụ đến đây là kết thúc. Hy vọng đã mang đến cho quý khách những kiến thức bổ ích và trải nghiệm thú vị. Chúng tôi mong sẽ tiếp tục đồng hành cùng quý khách trong những hành trình sau. Thay mặt công ty, em xin kính chúc quý khách sức khỏe dồi dào và gửi lời chào trân trọng nhất.</p>`,
+
+      2: `<h1>Bài thuyết minh 2: Lăng Chủ tịch Hồ Chí Minh – Hà Nội</h1>
+      <p class="meta"><strong>Người thuyết minh:</strong> Nguyễn Hữu Anh Vũ — <em>Sài Gòn Tourist</em></p>
+      <p><b>Xin kính chào quý khách,</b><br>
+      Em tên là Nguyễn Hữu Anh Vũ, đại diện công ty Sài Gòn Tourist. Hôm nay, em rất vinh dự được đón đoàn quý khách đến với thủ đô Hà Nội – trái tim của cả nước. Điểm dừng chân đặc biệt hôm nay là <span class="highlight">Lăng Chủ tịch Hồ Chí Minh</span>, một trong những công trình quan trọng bậc nhất của dân tộc.</p>
+      <p><b>1. Lịch sử và sự ra đời</b><br>
+      Lăng được khởi công năm 1973, khánh thành năm 1975, tọa lạc ngay tại vị trí lễ đài cũ ở Quảng trường Ba Đình, nơi Bác Hồ đọc bản Tuyên ngôn Độc lập khai sinh nước Việt Nam Dân chủ Cộng hòa. Công trình thể hiện tình cảm sâu nặng của nhân dân cả nước đối với vị lãnh tụ vĩ đại.</p>
+      <p><b>2. Kiến trúc đặc sắc</b><br>
+      Lăng được xây dựng kiên cố, bền vững, có khả năng chống bom đạn và động đất. Vật liệu xây dựng như đá, gỗ, cát… đều được đưa về từ khắp mọi miền, tượng trưng cho tấm lòng của đồng bào cả nước.</p>
+      <p><b>3. Ý nghĩa và giá trị</b><br>
+      Lăng Bác không chỉ là một công trình kiến trúc, mà còn là nơi thiêng liêng để toàn dân tộc tưởng nhớ công lao của Bác Hồ, kết nối các thế hệ, hun đúc niềm tự hào dân tộc.</p>
+      <p><b>Kính thưa quý khách,</b><br>
+      Chuyến tham quan Lăng Chủ tịch Hồ Chí Minh đến đây xin được kết thúc. Hy vọng đã để lại trong quý khách nhiều kiến thức bổ ích và trải nghiệm ý nghĩa. Thay mặt công ty, em xin kính chúc quý khách sức khỏe dồi dào và gửi lời chào trân trọng nhất.</p>`,
+
+      3: `<h1>Bài thuyết minh 3: Phố cổ Hội An – Quảng Nam</h1>
+      <p class="meta"><strong>Người thuyết minh:</strong> Nguyễn Hữu Anh Vũ — <em>Sài Gòn Tourist</em></p>
+      <p><b>Xin kính chào quý khách,</b><br>
+      Em tên là Nguyễn Hữu Anh Vũ, đại diện công ty Sài Gòn Tourist. Hôm nay, em rất vui mừng được đón đoàn quý khách đến với tỉnh Quảng Nam – nơi có một di sản văn hóa thế giới nổi tiếng: <span class="highlight">Phố cổ Hội An</span>.</p>
+      <p><b>1. Lịch sử hình thành</b><br>
+      Hội An từng là thương cảng sầm uất từ thế kỷ 16 – 17, nơi giao thương của thuyền buôn Nhật, Trung, Ấn Độ và châu Âu. Trải qua bao thế kỷ, phố cổ vẫn giữ nguyên giá trị lịch sử và văn hóa.</p>
+      <p><b>2. Kiến trúc và không gian cổ kính</b><br>
+      Hội An hiện còn gần 1.000 di tích: nhà cổ, hội quán, đình chùa, miếu, giếng… Các ngôi nhà mái ngói âm dương, tường vàng, gỗ lim, chỉ cao 1–2 tầng. Kiến trúc là sự giao thoa Việt – Nhật – Hoa – Tây, tạo nên nét độc đáo.</p>
+      <p><b>3. Giá trị văn hóa và ý nghĩa</b><br>
+      Hội An bảo tồn nhiều lễ hội, tín ngưỡng, nghệ thuật dân gian và ẩm thực đặc sắc như cao lầu, bánh tổ, hoành thánh. Đặc biệt, mỗi đêm rằm, phố lung linh trong lễ hội đèn lồng. Năm 1999, UNESCO công nhận Phố cổ Hội An là Di sản Văn hóa Thế giới.</p>
+      <p><b>Kính thưa quý khách,</b><br>
+      Chuyến tham quan Phố cổ Hội An của chúng ta xin được kết thúc. Hy vọng quý khách đã có những trải nghiệm thú vị và đáng nhớ. Thay mặt công ty, em xin kính chúc quý khách sức khỏe dồi dào và gửi lời chào trân trọng nhất.</p>`,
+
+      4: `<h1>Bài thuyết minh 4: Thành phố Đà Nẵng</h1>
+      <p class="meta"><strong>Người thuyết minh:</strong> Nguyễn Hữu Anh Vũ — <em>Sài Gòn Tourist</em></p>
+      <p><b>Xin kính chào quý khách,</b><br>
+      Em tên là Nguyễn Hữu Anh Vũ, đại diện công ty Sài Gòn Tourist. Hôm nay, em rất hân hạnh được đồng hành cùng đoàn trong chuyến khám phá <span class="highlight">Thành phố Đà Nẵng</span> – nơi được mệnh danh là “thành phố đáng sống” của Việt Nam.</p>
+      <p><b>1. Lịch sử và sự hình thành</b><br>
+      Tên gọi Đà Nẵng bắt nguồn từ tiếng Chăm, nghĩa là “sông lớn chảy ra biển.” Năm 1945, chính thức được gọi là thành phố Đà Nẵng. Sau ngày giải phóng, thành phố tách khỏi Quảng Nam và trở thành đơn vị hành chính trực thuộc Trung ương.</p>
+      <p><b>2. Vị trí và tiềm năng</b><br>
+      Đà Nẵng nằm ở trung độ cả nước, là cửa ngõ ra biển của Tây Nguyên, cách Hà Nội 766km, TP.HCM 961km. Đây là trung tâm kinh tế, văn hóa, giáo dục quan trọng của miền Trung.</p>
+      <p><b>3. Danh lam thắng cảnh và giá trị</b><br>
+      Đà Nẵng nổi tiếng với: Ngũ Hành Sơn, Bà Nà Hills, bán đảo Sơn Trà, bãi biển Mỹ Khê – một trong những bãi biển đẹp nhất hành tinh. Với thiên nhiên ưu đãi, cơ sở hạ tầng phát triển, Đà Nẵng trở thành điểm đến hấp dẫn trong và ngoài nước.</p>
+      <p><b>Kính thưa quý khách,</b><br>
+      Chuyến tham quan khái quát về thành phố Đà Nẵng của chúng ta xin được kết thúc. Chúc quý khách có những trải nghiệm khó quên tại thành phố biển xinh đẹp này. Thay mặt công ty, em xin kính chúc quý khách sức khỏe dồi dào và gửi lời chào trân trọng nhất.</p>`,
+
+      5: `<h1>Bài thuyết minh 5: Khu di tích Pác Bó – Cao Bằng</h1>
+      <p class="meta"><strong>Người thuyết minh:</strong> Nguyễn Hữu Anh Vũ — <em>Sài Gòn Tourist</em></p>
+      <p><b>Xin kính chào quý khách,</b><br>
+      Em tên là Nguyễn Hữu Anh Vũ, đại diện công ty Sài Gòn Tourist. Hôm nay, em rất vinh dự được đồng hành cùng đoàn trong chuyến tham quan vùng đất cách mạng Cao Bằng. Điểm dừng chân đặc biệt hôm nay chính là <span class="highlight">Khu di tích Pác Bó</span> – nơi gắn liền với quãng thời gian hoạt động của Chủ tịch Hồ Chí Minh.</p>
+      <p><b>1. Lịch sử hình thành</b><br>
+      Pác Bó thuộc xã Trường Hà, huyện Hà Quảng, cách TP. Cao Bằng khoảng 52 km. Đây là nơi Bác Hồ sống và làm việc từ năm 1941 đến 1945, sau 30 năm bôn ba tìm đường cứu nước. Trong hang Pác Bó nhỏ bé, Bác đã dịch tài liệu, soạn thảo văn kiện, chỉ đạo phong trào cách mạng trong nước.</p>
+      <p><b>2. Những điểm nổi bật</b><br>
+      • Hang Pác Bó: Nơi Bác từng ở và làm việc, tuy nhỏ bé nhưng chứa đựng giá trị lịch sử to lớn.<br>
+      • Suối Lê Nin: Dòng suối xanh biếc gắn với hình ảnh Bác thường ngồi câu cá, đọc sách.<br>
+      • Núi Các Mác: Ngọn núi trước cửa hang, mang tên nhà tư tưởng vĩ đại mà Bác Hồ luôn kính trọng.</p>
+      <p><b>3. Phong cảnh và giá trị</b><br>
+      Pác Bó không chỉ là địa danh lịch sử, mà còn là thắng cảnh tuyệt đẹp với núi rừng hùng vĩ, suối trong lành. Đây là nơi để thế hệ sau tưởng nhớ công lao to lớn của Bác Hồ.</p>
+      <p><b>Kính thưa quý khách,</b><br>
+      Chuyến tham quan Khu di tích Pác Bó của chúng ta xin được tạm kết. Hy vọng chuyến đi đã mang đến cho quý khách nhiều kiến thức bổ ích và cảm xúc lắng đọng. Thay mặt công ty, em xin kính chúc quý khách sức khỏe dồi dào, nhiều niềm vui và mong sẽ tiếp tục đồng hành cùng quý khách trong những chuyến đi sắp tới. Xin trân trọng cảm ơn!</p>`
+    };
+
+    const listEl = document.getElementById('list');
+    const jump = document.getElementById('jump');
+    const menu = document.getElementById('menu');
+    const contentEl = document.getElementById('content');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+    Object.keys(contents).forEach(key => {
+      const idx = Number(key);
+      const tmp = contents[key].match(/<h1>(.*?)<\/h1>/i);
+      const title = tmp ? tmp[1] : `Bài ${idx}`;
+
+      const li = document.createElement('li');
+      li.innerHTML = title;
+      li.tabIndex = 0;
+      li.dataset.id = idx;
+      li.addEventListener('click', () => openArticle(idx));
+      li.addEventListener('keydown', (e)=>{ if(e.key==='Enter') openArticle(idx); });
+      listEl.appendChild(li);
+
+      const opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = title;
+      jump.appendChild(opt);
+    });
+
+    let current = 1;
+    render(current);
+    highlightActive(current);
+
+    function openArticle(id){
+      current = id;
+      render(id);
+      highlightActive(id);
+      if(window.innerWidth <= 880){
+        menu.style.display = 'none';
+      }
+      contentEl.focus();
+    }
+
+    function render(id){
+      contentEl.innerHTML = contents[id] + `<p style="margin-top:20px;color:#6b7280;font-size:14px">(<em>Đã hiển thị toàn bộ nội dung bài thuyết minh.</em>)</p>`;
+      jump.value = String(id);
+      contentEl.scrollTop = 0;
+      history.replaceState(null, '', '#b' + id);
+      updateNavButtons();
+    }
+
+    function highlightActive(id){
+      Array.from(listEl.children).forEach(li => {
+        li.classList.toggle('active', Number(li.dataset.id)===Number(id));
+      });
+    }
+
+    function updateNavButtons(){
+      prevBtn.style.display = current === 1 ? 'none' : 'inline-block';
+      nextBtn.style.display = current === Object.keys(contents).length ? 'none' : 'inline-block';
+    }
+
+    prevBtn.addEventListener('click', ()=>{
+      if(current>1) openArticle(current-1);
+    });
+
+    nextBtn.addEventListener('click', ()=>{
+      if(current<Object.keys(contents).length) openArticle(current+1);
+    });
+
+    fullscreenBtn.addEventListener('click', ()=>{
+      document.body.classList.toggle('fullscreen');
+    });
+
+    window.addEventListener('keydown', (e)=>{
+      if(e.key==='f' || e.key==='F' || e.key==='Escape'){
+        document.body.classList.toggle('fullscreen');
+      } else if(e.key==='ArrowRight'){
+        if(current<Object.keys(contents).length) openArticle(current+1);
+      } else if(e.key==='ArrowLeft'){
+        if(current>1) openArticle(current-1);
+      }
+    });
+
+    function adjustForWidth(){
+      if(window.innerWidth <= 880){
+        menu.style.display = 'none';
+      } else {
+        menu.style.display = 'block';
+      }
+    }
+    window.addEventListener('resize', adjustForWidth);
+    adjustForWidth();
+  </script>
+</body>
+</html>
